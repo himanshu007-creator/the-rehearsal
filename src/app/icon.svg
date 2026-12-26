@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="The Rehearsal">
+  <!--
+    The same shape as the marks: a loop that very nearly closes.
+    Paper square so it reads on both light and dark browser chrome; clay ring
+    with the gap sitting top-right; sage core, because the thing in the middle
+    is the part that holds.
+    Circumference at r=9 is ~56.5, so 44 drawn and the rest open.
+  -->
+  <rect width="32" height="32" rx="8" fill="#F7F4EF"/>
+  <circle cx="16" cy="16" r="9" fill="none" stroke="#B5705A" stroke-width="3.2"
+          stroke-linecap="round" stroke-dasharray="44 12.5"/>
+  <circle cx="16" cy="16" r="3.4" fill="#7D8C7A"/>
+</svg>

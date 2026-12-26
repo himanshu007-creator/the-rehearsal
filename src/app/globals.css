@@ -1,26 +1,67 @@
 @import "tailwindcss";
 
+/*
+ * Calm, not arcade.
+ *
+ * This app tells people they will probably fail, so the surface has to feel like
+ * a steady hand rather than a slot machine. Warm paper, one accent, long easings,
+ * and never two things breathing at once.
+ */
+@theme {
+  --color-paper: #f7f4ef;
+  --color-ink: #1f1d1a;
+  --color-clay: #b5705a;
+  --color-sage: #7d8c7a;
+  --color-dusk: #4a5568;
+
+  --font-serif: var(--font-literata), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+
+  /* The only easing in the app. No bounce, no overshoot. */
+  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --surface: #f7f4ef;
+  --on-surface: #1f1d1a;
+  --muted: #6b6559;
+  --line: #e4ded4;
+  --held: #7d8c7a;
+  --broke: #b5705a;
+  --raise: #fffdf9;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
+/* Dark is the same hues inverted, not a second design. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --surface: #171613;
+    --on-surface: #ede8e0;
+    --muted: #9b9488;
+    --line: #2c2a25;
+    --held: #93a390;
+    --broke: #c98870;
+    --raise: #1f1d19;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--surface);
+  color: var(--on-surface);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * The floor, not a nice-to-have. GSAP is guarded separately in lib/motion.ts —
+ * this catches everything CSS-driven, including anything an agent adds later.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

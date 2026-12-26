@@ -1,0 +1,104 @@
+# The Rehearsal
+
+> You fail in simulation so you do not fail in January.
+
+A person types one goal sentence and a little optional context about their life.
+A durable workflow simulates their next thirty days in about thirty-five
+seconds. Three times it stops and waits for that person to decide how they
+handle an obstacle. At day thirty it rules: survived, or the day they broke.
+
+Built in an hour for a hackathon, December 2026.
+
+## Why it is not a quiz or a habit tracker
+
+Two findings do the work, and the app is mostly a delivery mechanism for them.
+
+**Thirty days is not enough.** Lally et al. (2010) put the median time to
+automaticity at about sixty-six days, range eighteen to two hundred and
+fifty-four. A thirty-day resolution ends less than halfway through the median.
+So the default trajectory in this simulation is built to fail. That is the
+result, not a bug that was left in.
+
+**Imagining the obstacle beats imagining the success.** Mental contrasting
+outperforms positive visualisation, and implementation intentions — "after X, I
+will Y" — carry a medium-to-large effect (Gollwitzer & Sheeran 2006, d ≈ 0.65
+across 94 studies). The app's real job is to make somebody form one, under
+pressure, in sixty seconds.
+
+## The three obstacles
+
+Adherence does not fail to laziness. It fails to three specific things, and the
+run parks once for each.
+
+- **Day 4, the collision.** Something legitimately more important lands on the
+  slot. Options map to avoidance, floor, or re-anchor.
+- **Day 12, the context break.** Travel, guests, a changed routine. Habits are
+  bound to context, so a broken context breaks the habit. This is the real-world
+  number one cause and almost nobody sees it coming. Same three tactics.
+- **Day 23, the first miss.** They already missed yesterday, once. The honest
+  finding here is counter-intuitive: in Lally's data a single miss did not
+  measurably affect the automaticity curve, but two consecutive ones did. So
+  this card is about recovery, not willpower. Options map to fresh-start, floor,
+  or renegotiate.
+
+The options are deliberately not right and wrong answers. `renegotiate` —
+permanently shrinking a goal you cannot sustain — is scored near zero, because
+it is sometimes the correct decision and the model refuses to punish it.
+`fresh-start` — "I will restart properly on Monday" — is scored worse than
+simply missing the day, because it is the trap that looks like discipline.
+
+## The model
+
+Deterministic and pure, in `src/lib/resolve.ts`, unit tested. Resolve starts at
+an index of 100 and decays daily; the sentence's own shape (a cue, a number, a
+stated floor) reduces the decay; each decision applies its tactic's delta on its
+park day. `brokeOnDay` is the first day resolve reaches zero, and zero is
+absorbing, so a curve never resurrects and can never contradict the headline.
+
+Every coefficient below is an estimate with a reason, is printed in the app's own
+UI, and is the complete set — a number that is not in this table is not allowed
+to influence a verdict.
+
+| Quantity | Value | Basis |
+|---|---|---|
+| Days to automaticity | ~66 | Lally et al. 2010, median; range 18–254 |
+| Run length | 30 days | Because people make 30-day resolutions, not because 30 is enough |
+| Starting resolve | 100 | An index, not a measurement |
+| Base daily decay | −4.2/day | Estimate, calibrated so an uncued sentence crosses zero in the low twenties |
+| Cue in the sentence | +1.2/day | Estimate, scaled from Gollwitzer & Sheeran 2006 |
+| Floor in the sentence | +1.0/day | Estimate; a stated minimum means a bad day still counts |
+| Number in the sentence | +0.5/day | Estimate; checkable, but you still decide when |
+| Decay taper by day 30 | −25% | Estimate, and the softest claim here |
+| Bad-day odds | 12% of days | Estimate; costs 2–6 resolve, asymmetric on purpose |
+| Tactic: avoidance | −16 | Estimate; behaviour, cue and self-image all unpreserved |
+| Tactic: floor | +4.5 | Estimate; small, positive, underrated |
+| Tactic: re-anchor | +11 | Estimate; repairs the cue, not just the day |
+| Tactic: fresh-start | −9 | Estimate; deliberately worse than the 4.2 a plain miss costs |
+| Tactic: renegotiate | +0.5 | Estimate; near zero on purpose |
+| One missed day | no penalty | Lally et al. 2010; two consecutive misses did measure |
+| Replay | deterministic | Seeded mulberry32, keyed off an FNV-1a hash of the goal text |
+
+Because replay is deterministic, the same sentence always produces the same
+month. That is a correctness property, not a convenience: it also means a
+rehearsal can be reproduced exactly from its goal text alone.
+
+## Reading a rehearsal without scraping
+
+`GET /api/pulse/<id>` returns the whole state of one rehearsal as JSON —
+status, the day it has reached, the obstacles, the trajectory so far, and the
+verdict once it has ruled. Use that rather than parsing the HTML.
+
+## What the language model does and does not do
+
+A single Groq call writes the run's prose up front: the three obstacles in
+second person for this specific person, thirty one-line day textures, and a
+rewritten "second draft" of the goal with a cue baked in. It is prose only.
+
+The verdict is computed from the maths and never depends on the model. Any
+failure — timeout, malformed JSON, a wrong tactic mapping, a missing key — falls
+through to a hand-written fallback library, and the run completes identically.
+
+## Stack
+
+Next.js 16, Inngest (durable functions and realtime), Neon Postgres with
+Drizzle, Groq, GSAP, Lottie, deployed on Vercel.
