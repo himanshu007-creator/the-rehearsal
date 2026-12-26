@@ -215,11 +215,18 @@ export function Landing({ tally }: { tally: ReactNode }) {
           {HEADLINE.map((lineWords, i) => (
             <span key={i} className="block">
               {lineWords.map((w, j) => (
-                <span key={j} className="inline-block overflow-hidden">
-                  <span data-word className="inline-block">
-                    {w}
-                  </span>
-                  {j < lineWords.length - 1 && " "}
+                // The gap is a margin, not a text space. A space between two
+                // inline-blocks is collapsible and was being swallowed whole;
+                // an em margin is the same width and cannot be. No overflow
+                // mask either -- it clipped the descenders on "you" and
+                // "January", and y+opacity reveals the word perfectly well
+                // without one.
+                <span
+                  key={j}
+                  data-word
+                  className="inline-block mr-[0.25em] last:mr-0"
+                >
+                  {w}
                 </span>
               ))}
             </span>
